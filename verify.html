@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verification</title>
+    <link rel="stylesheet" href="/styles.css" type="text/css">
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="icon-wrapper">
+        <svg
+          class="status-icon success-icon"
+          id="success-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <svg
+          class="status-icon error-icon"
+          id="error-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+      </div>
+      <h1 id="title">Processing</h1>
+      <p id="status">Please wait a moment...</p>
+    </div>
+
+    <script>
+      const updateState = (title, status, isError = true) => {
+        const containerElement = document.getElementById("container");
+        const statusElement = document.getElementById("status");
+        const titleElement = document.getElementById("title");
+        const successIcon = document.getElementById("success-icon");
+        const errorIcon = document.getElementById("error-icon");
+
+        var returnToHome = document.createElement("a");
+        returnToHome.innerHTML = "Return to App";
+        returnToHome.href = "#";
+        returnToHome.classList.add("btn", isError ? "error" : "success");
+
+        containerElement.appendChild(returnToHome);
+        titleElement.innerText = title;
+        statusElement.innerHTML = status;
+        titleElement.classList.add(isError ? "error" : "success");
+        statusElement.classList.add("black-text");
+
+        if (isError) {
+          errorIcon.style.display = "block";
+        } else {
+          successIcon.style.display = "block";
+        }
+      };
+
+      window.onload = async function () {
+        const allowedReferrers = [
+          "https://go.arlinks.in",
+          "https://arlinks.in",
+        ];
+        const referrer = document.referrer;
+
+        if (!allowedReferrers.some((domain) => referrer.startsWith(domain))) {
+          return updateState(
+            "Access Denied",
+            "This page can only be accessed via the official App."
+          );
+        }
+
+        const path = window.location.pathname;
+        const pathParts = path.split("/");
+        const token = pathParts[pathParts.length - 1];
+
+        if (!token || token === "verify" || token.trim() === "") {
+          return updateState(
+            "Error",
+            "Invalid verification link. Please try again!"
+          );
+        }
+
+        try {
+          const response = await fetch("/.netlify/functions/verify-device", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: token }),
+          });
+
+          if (!response.ok) {
+            const errorData = await response
+              .json()
+              .catch(() => ({ error: "An unknown error occurred." }));
+            let errorMessage = "Verification failed. Please try again.";
+
+            if (response.status === 403) {
+              errorMessage = "Your device has been blocked.";
+            } else if (response.status === 401) {
+              errorMessage =
+                "This verification link has expired. Please generate a new one from the app.";
+            } else if (errorData && errorData.error) {
+              errorMessage = errorData.error;
+            }
+
+            throw new Error(errorMessage);
+          }
+
+          updateState(
+            "Verification Successful",
+            "Your device is verified successfully. Thank you for your cooperation!",
+            false
+          );
+        } catch (error) {
+          console.error("Error:", error);
+          updateState("Verification Failed", error.message);
+        }
+      };
+    </script>
+  </body>
+</html>

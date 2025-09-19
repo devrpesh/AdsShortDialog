@@ -1,0 +1,30 @@
+{
+  "name": "AdsShortDialog",
+  "version": "1.0.0",
+  "description": "Backend functions for the Pin Verification Dialog, including JWT handling and Firebase integration.",
+  "main": "index.js",
+  "scripts": {
+    "start": "netlify dev",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Tiklab",
+  "license": "ISC",
+  "dependencies": {
+    "firebase-admin": "^13.5.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devrpesh/AdsShortDialog/AdsShort.git"
+  },
+  "keywords": [
+    "netlify",
+    "firebase",
+    "jwt",
+    "pin-verification"
+  ],
+  "bugs": {
+    "url": "https://github.com/devrpesh/AdsShortDialog/AdsShort/issues"
+  },
+  "homepage": "https://github.com/devrpesh/AdsShortDialog/AdsShort#readme"
+}
